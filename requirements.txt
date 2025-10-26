@@ -7,3 +7,7 @@ langchain-core==0.3.50
 langchain-text-splitters==0.3.7
 pymongo==4.15.3
 dotenv
+pypdf
+python-multipart
+pinecone
+langchain-google-genai
