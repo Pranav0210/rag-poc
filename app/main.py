@@ -12,8 +12,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 import pymongo
 from dotenv import load_dotenv
-
-from langchain_google_genai import ChatGoogleGenerativeAI
+from langchain_openai import OpenAI
 
 # --- Assumed External Imports ---
 # These files MUST exist in the same directory
@@ -21,10 +20,10 @@ try:
     from doc_loaders import load_documents
     from vectorization import create_vector_store, query_vector_store
 except ImportError:
-    print("=" * 50)
+    print("="*50)
     print("ERROR: Could not import 'doc_loaders.py' or 'pinecone_vec.py'.")
     print("Please make sure these files exist and contain the required functions.")
-    print("=" * 50)
+    print("="*50)
     exit()
 # ----------------------------------
 
@@ -32,6 +31,7 @@ load_dotenv()
 
 # --- Configuration ---
 MONGO_URI = os.getenv("MONGO_URI")
+FRONTEND_URL = os.getenv("FRONTEND_URL", "http://localhost:8080")
 UPLOAD_FOLDER = "uploads"
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 
@@ -43,7 +43,7 @@ SINGLE_BOT_METADATA = "A unified knowledge base assistant."
 # --- Database & LLM Setup ---
 try:
     mongo_client = pymongo.MongoClient(MONGO_URI)
-    db = mongo_client["document_store"]
+    db = mongo_client["rag_db"]
     documents_collection = db["documents"]
     bot_collection = db["bots"]
     messages_collection = db["messages"]
@@ -51,23 +51,24 @@ try:
     print("MongoDB connection successful.")
 except Exception as e:
     print(f"Error connecting to MongoDB: {e}")
-    mongo_client = None
+    mongo_client = None 
 
 # Check for essential API keys
-if not os.getenv("GOOGLE_API_KEY"):
-    raise ValueError("GOOGLE_API_KEY not found in .env file.")
+if not os.getenv("OPENAI_API_KEY"):
+    print("WARNING: OPENAI_API_KEY not found in .env file.")
 
-# llm = OpenAI()
-llm = ChatGoogleGenerativeAI(model="gemini-2.5-flash", convert_system_message_to_human=True)
+llm = OpenAI()
+
 # --- FastAPI App Initialization ---
 app = FastAPI(
     title="Single Bot Knowledge Base API",
     description="API to manage and chat with a single, unified knowledge bot.",
 )
 
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:8080"], # Or your correct port
+    allow_origins=[FRONTEND_URL], # Or your correct port
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -77,21 +78,17 @@ app.add_middleware(
 class ChatQuery(BaseModel):
     query: str
 
-
 class UploadStatus(BaseModel):
     message: str
     uploaded_files: List[str]
-
 
 class ChatHistoryMessage(BaseModel):
     from_user: str
     message: str
     timestamp: str
 
-
 class ChatHistory(BaseModel):
     messages: List[ChatHistoryMessage]
-
 
 # --- Bot Initialization (on startup) ---
 @app.on_event("startup")
@@ -111,12 +108,12 @@ def startup_event():
                 "created_at": datetime.now().isoformat(),
             }
             bot_collection.insert_one(bot_data)
-
+        
         messages = messages_collection.find_one({"bot_id": SINGLE_BOT_ID})
         if not messages:
             print(f"Initializing message history for bot (ID: {SINGLE_BOT_ID})...")
             messages_collection.insert_one({"bot_id": SINGLE_BOT_ID, "messages": []})
-
+        
         print("Bot initialization complete.")
     else:
         print("WARNING: MongoDB not connected. Bot initialization skipped.")
@@ -130,9 +127,7 @@ async def _process_and_upload_files(files: List[UploadFile], bot_id: str):
     """
     processed_filenames = []
     if not mongo_client:
-        raise HTTPException(
-            status_code=500, detail="Database connection not available."
-        )
+        raise HTTPException(status_code=500, detail="Database connection not available.")
 
     for file in files:
         document_id = str(uuid.uuid4())
@@ -142,39 +137,36 @@ async def _process_and_upload_files(files: List[UploadFile], bot_id: str):
         try:
             # Read file content from FastAPI's UploadFile
             file_content = await file.read()
-
+            
             # Save file temporarily for doc_loaders
             with open(file_path, "wb") as f_out:
                 f_out.write(file_content)
 
             # 1. Load documents (from doc_loaders.py)
             documents = load_documents(file_path, file_type)
-
+            
             # 2. Create vector store (from pinecone_vec.py)
-            create_vector_store(documents, document_id, bot_id)
-
+            create_vector_store(documents, document_id, bot_id) 
+            
             # 3. Log document in MongoDB
             document_data = {
                 "file_name": file.filename,
                 "file_type": file_type,
-                "document_id": document_id,
-                "bot_id": bot_id,
-                "uploaded_at": datetime.now().isoformat(),
+                "document_id": document_id, 
+                "bot_id": bot_id, 
+                "uploaded_at": datetime.now().isoformat()
             }
             documents_collection.insert_one(document_data)
             processed_filenames.append(file.filename)
 
         except Exception as e:
             print(f"Error processing file {file.filename}: {e}")
-            raise HTTPException(
-                status_code=500, detail=f"Error processing file {file.filename}: {e}"
-            )
+            raise HTTPException(status_code=500, detail=f"Error processing file {file.filename}: {e}")
         finally:
             if os.path.exists(file_path):
                 os.remove(file_path)
-
+                
     return processed_filenames
-
 
 # --- Helper Function: Chat Streaming & History ---
 async def _stream_llm_response(query: str):
@@ -199,9 +191,7 @@ async def _stream_llm_response(query: str):
         return
 
     # 2. Build context and prompt
-    context = "\n\n".join(
-        [match.get("text", "") for match in matches]
-    )  # Use .get for safety
+    context = "\n\n".join([match.get("text", "") for match in matches]) # Use .get for safety
     prompt = f"""You are a helpful assistant of {bot["bot_name"]} - {bot["bot_metadata"]}. Answer the question based on the context below:
 
 Context:
@@ -220,34 +210,26 @@ available and ask if they need help with something else and give them an idea of
 
     try:
         for chunk in llm.stream(prompt):
-            # Gemini chat models stream 'AIMessageChunk' objects
-            # The actual text is in the 'content' attribute
-            chunk_str = str(chunk.content)  # <-- This is the only change needed
-
+            chunk_str = str(chunk)
             streamed_text += chunk_str
             response_chunks.append(chunk_str)
             yield chunk_str
     except Exception as e:
-        yield f"\n\nError generating response: {e}"
+        print(f"Error during LLM stream: {e}")
+        yield f"Error generating response: {e}"
         return
 
     # 4. Save messages to history
     end_time = datetime.now()
     message_1 = {"from": "user", "message": query, "timestamp": start_time.isoformat()}
-    message_2 = {
-        "from": "assistant",
-        "message": streamed_text,
-        "timestamp": end_time.isoformat(),
-    }
+    message_2 = {"from": "assistant", "message": streamed_text, "timestamp": end_time.isoformat()}
 
     messages_collection.update_one(
         {"bot_id": SINGLE_BOT_ID},
         {"$push": {"messages": {"$each": [message_1, message_2]}}},
     )
 
-
 # --- API Endpoints ---
-
 
 @app.post("/upload/", response_model=UploadStatus)
 async def upload_files_to_bot(files: List[UploadFile] = File(...)):
@@ -261,24 +243,23 @@ async def upload_files_to_bot(files: List[UploadFile] = File(...)):
         processed_filenames = await _process_and_upload_files(files, SINGLE_BOT_ID)
         return {
             "message": f"Successfully processed and added {len(processed_filenames)} file(s) to the knowledge base.",
-            "uploaded_files": processed_filenames,
+            "uploaded_files": processed_filenames
         }
     except HTTPException as e:
         raise e
     except Exception as e:
         print(f"An unexpected error occurred during upload: {e}")
-        raise HTTPException(
-            status_code=500, detail=f"An unexpected error occurred: {e}"
-        )
-
+        raise HTTPException(status_code=500, detail=f"An unexpected error occurred: {e}")
 
 @app.post("/chat/")
 async def chat_with_bot(query: ChatQuery):
     """
     Send a query to the bot for a streamed response.
     """
-    return StreamingResponse(_stream_llm_response(query.query), media_type="text/plain")
-
+    return StreamingResponse(
+        _stream_llm_response(query.query), 
+        media_type="text/plain"
+    )
 
 @app.get("/history/", response_model=ChatHistory)
 async def get_chat_history():
@@ -286,31 +267,26 @@ async def get_chat_history():
     Retrieve the full chat history for the single bot.
     """
     if not mongo_client:
-        raise HTTPException(
-            status_code=500, detail="Database connection not available."
-        )
+        raise HTTPException(status_code=500, detail="Database connection not available.")
 
     document = messages_collection.find_one(
-        {"bot_id": SINGLE_BOT_ID}, {"_id": 0, "messages": 1}
+        {"bot_id": SINGLE_BOT_ID},
+        {"_id": 0, "messages": 1}
     )
-
+ 
     if not document:
         return {"messages": []}
 
-    # Manually re-map "from" to "from_user" if needed,
+    # Manually re-map "from" to "from_user" if needed, 
     # but let's assume Pydantic can alias or the DB stores it as 'from_user'
     # For this example, let's just match the Pydantic model
     history = []
     for msg in document.get("messages", []):
-        history.append(
-            {
-                "from_user": msg.get(
-                    "from", "unknown"
-                ),  # Map DB 'from' to model 'from_user'
-                "message": msg.get("message"),
-                "timestamp": msg.get("timestamp"),
-            }
-        )
+        history.append({
+            "from_user": msg.get("from", "unknown"), # Map DB 'from' to model 'from_user'
+            "message": msg.get("message"),
+            "timestamp": msg.get("timestamp")
+        })
     return {"messages": history}
 
 

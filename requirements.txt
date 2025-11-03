@@ -10,4 +10,3 @@ dotenv
 pypdf
 python-multipart
 pinecone
-langchain-google-genai
