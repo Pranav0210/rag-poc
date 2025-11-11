@@ -39,7 +39,7 @@ class TwilioNotifier:
         message_body = (
             f"New Sales Lead:\n"
             f"Name: {customer_name}\n"
-            f"Phone: {customer_phone}\n"
+            f"Contact: {customer_phone}\n"
             f"Inquired about: {product_query}"
         )
 
@@ -58,6 +58,4 @@ class TwilioNotifier:
             logging.error(f"An unexpected error occurred sending Twilio SMS: {e}")
             return False
 
-# Optional: Initialize a single instance for use in FastAPI
-# This avoids re-initializing the client on every request.
 twilio_notifier_instance = TwilioNotifier()

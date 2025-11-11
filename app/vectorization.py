@@ -57,7 +57,7 @@ def query_vector_store(bot_id: str, query: str, top_k=5):
         vector=query_vector,
         top_k=top_k,
         include_metadata=True,
-        filter={
+        filter={ 
             "bot_id": bot_id
         }
     )

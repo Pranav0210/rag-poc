@@ -1,0 +1,105 @@
+Horizon Measurements Knowledge Base
+
+ Category: GPS RTK
+Description: GPS RTK systems for high-accuracy surveying and mapping.
+Representative Products: Carlson BRx7 GNSS Receiver, Carlson RTK5 GNSS Solution.
+Applications: Used for land surveying, construction layout, and mapping projects.
+Notes: Supports real-time kinematic positioning.
+
+ Category: Total Stations
+Description: Robotic and manual total stations for precise angle and distance measurement.
+Representative Products: Carlson CRx Series.
+Applications: Boundary surveys, topographic mapping, and construction layout.
+Notes: Robotic versions offer one-person operation.
+
+ Category: Data Collection
+Description: Rugged, field-ready data collectors for survey and construction workflows.
+Representative Products: Carlson RTK5.
+Applications: Captures and manages survey data with Windows-based software integration.
+
+ Category: Software
+Office Software:
+- Carlson CADNet: Converts CAD drawings to 3D models for takeoff and construction.
+- Carlson GIS: Tools for data capture, labeling, import/export, and topology creation.
+- Carlson Survey: Processes survey data, surface modeling, and least-squares adjustment.
+- Carlson Hydrology: Hydrologic and hydraulic CAD-based modeling.
+
+Field Software:
+- Data collection software compatible with Carlson RTK systems and total stations.
+
+ Category: Machine Control
+Description: Machine control systems for precision grading and excavation.
+Types: 2D and 3D systems.
+Applications: Used on dozers, graders, and excavators for automated earthworks.
+Notes: Increases accuracy and productivity in construction operations.
+
+ Category: 3D Scanning
+Description: Systems for volumetric and topographic scanning.
+Representative Products: VoidScanner 3D Scanning System.
+Applications: Used in mining, tunneling, and volume measurement.
+
+ Category: Drones
+Description: DJI and similar drones for surveying and aerial mapping.
+Representative Products: DJI Mavic 3E, DJI Phantom RTK.
+Applications: Captures high-resolution aerial imagery for mapping and inspections.
+
+ Category: Forensic Equipment
+Description: Tools for accident reconstruction and forensic mapping.
+Applications: Used by police and reconstruction specialists.
+
+ Category: Levels
+Subcategories:
+- Digital Levels
+- Auto Levels
+- Laser Levels
+Representative Products: Rod Eye 140 Classic Receiver.
+Applications: Ensures precise leveling and alignment in construction and surveying.
+
+ Category: Locators
+Description: Pipe, cable, and magnetic locators for underground detection.
+Applications: Utility mapping and subsurface detection.
+
+ Category: Field Supplies
+Subcategories:
+- Batteries & Chargers
+- Bipods & Tripods
+- Brackets, Clamps & Adapters
+- GPS Poles
+- Measuring Wheels & Tapes
+- Paint & Field Books
+- Prisms & Targets
+- Robotic Poles, Rods & Staffs
+- Safety Apparel
+- Tribrachs
+
+ Category: Certified Pre-Owned
+Description: Professionally refurbished equipment tested by Horizon technicians.
+Includes: Pre-Owned GPS, Total Stations, Machine Control, and Data Collectors.
+
+ Category: Rentals
+Description: Flexible short-term rentals for GPS, total stations, and drones.
+Support: Includes calibration and training.
+
+ Category: Services
+- Calibration: Precision calibration for all surveying equipment.
+- Repair: OEM-grade repairs for all major brands.
+- Consignment Program: Sell surplus equipment via Horizon’s marketplace.
+- Financing: 0% for 24 months on select equipment.
+
+ FAQs
+Q: Do you offer 0% financing?
+A: Yes, for 24 months on select products.
+
+Q: Do you offer calibration services?  
+A: Yes, we use state-of-the-art calibration techniques to ensure precision.
+
+Q: Do you offer equipment repair?  
+A: Yes, full diagnostics and repair by trained technicians.
+
+Q: Do you offer rentals?  
+A: Yes, GPS, Total Stations, and Drone equipment rentals are available.
+
+---
+Official Partner: Carlson Software  
+Free Shipping: Orders over $150  
+Website: [horizonmeasurements.com](https://horizonmeasurements.com)
